@@ -1,0 +1,7 @@
+# Ignorar la base de datos biométrica y pruebas de audio
+Records/
+*.wav
+
+# Ignorar archivos temporales de Python
+__pycache__/
+*.pyc
