@@ -11,8 +11,9 @@ def display_menu():
     print("[SYSTEM] EDGE BIOMETRICS & KEYWORD SPOTTING (MVP)")
     print("="*50)
     print(" 1. Enroll New Command (Requires 8 varied samples)")
-    print(" 2. Run Authentication Test")
-    print(" 3. Exit System")
+    print(" 2. Run Authentication Test (Manual Trigger)")
+    print(" 3. Continuous Background Listening (VAD Mode)")
+    print(" 4. Exit System")
     print("="*50)
 
 def enroll_new_keyword(recorder):
@@ -77,6 +78,34 @@ def run_authentication(recorder, authenticator):
     # Execute the matching algorithm
     authenticator.verify_user(attempt_path, threshold=70.0)
 
+def run_continuous_listening(recorder, authenticator):
+    """
+    Executes an infinite loop of Voice Activity Detection (VAD).
+    When an acoustic peak is detected, it verifies the command and resumes listening.
+    Can be gracefully terminated via a keyboard interrupt.
+    """
+    print("\n[VAD MODE] Loading biometric database into memory...")
+    authenticator.enroll_user("Records/MasterVoices")
+    
+    print("\n[VAD MODE] System armed. Listening in background...")
+    print("[INFO] Press Ctrl+C at any time to stop and return to the main menu.")
+    
+    try:
+        while True:
+            print("\n" + "-"*40)
+            
+
+            attempt_path = recorder.passive_listen_and_record("vad_attempt.wav", threshold=1000, duration=2.5)
+            
+            # Verify the captured audio
+            authenticator.verify_user(attempt_path, threshold=70.0)
+            
+            time.sleep(1) # Small hardware buffer before reopening the microphone stream
+            
+    except KeyboardInterrupt:
+        print("\n\n[SYSTEM] Keyboard interrupt detected. Disarming VAD mode...")
+        time.sleep(1)
+
 def main():
     # Initialize hardware and biometric core instances
     sys_recorder = AudioRecorder()
@@ -84,13 +113,15 @@ def main():
     
     while True:
         display_menu()
-        choice = input("[INPUT] Select an operation (1/2/3): ")
+        choice = input("[INPUT] Select an operation (1/2/3/4): ")
 
         if choice == "1":
             enroll_new_keyword(sys_recorder)
         elif choice == "2":
             run_authentication(sys_recorder, sys_authenticator)
         elif choice == "3":
+            run_continuous_listening(sys_recorder, sys_authenticator)
+        elif choice == "4":
             print("[SYSTEM] Shutting down...")
             break
         else:
