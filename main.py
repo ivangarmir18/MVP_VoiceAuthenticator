@@ -76,7 +76,7 @@ def run_authentication(recorder, authenticator):
     attempt_path = recorder.record_audio("current_attempt.wav", duration=2.5)
     
     # Execute the matching algorithm
-    authenticator.verify_user(attempt_path, threshold=70.0)
+    authenticator.verify_user(attempt_path, threshold=105.0)
 
 def run_continuous_listening(recorder, authenticator):
     """
@@ -98,7 +98,7 @@ def run_continuous_listening(recorder, authenticator):
             attempt_path = recorder.passive_listen_and_record("vad_attempt.wav", threshold=1000, duration=2.5)
             
             # Verify the captured audio
-            authenticator.verify_user(attempt_path, threshold=70.0)
+            authenticator.verify_user(attempt_path, threshold=270.0)
             
             time.sleep(1) # Small hardware buffer before reopening the microphone stream
             

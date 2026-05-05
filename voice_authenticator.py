@@ -19,20 +19,28 @@ class VoiceAuthenticator:
 
     def extract_full_mfcc(self, file_path):
         """
-        Extracts the FULL MFCC matrix so we preserve
-        the temporal structure (the phonemes).
+        Extracts Static MFCCs and Delta features to separate 
+        speaker identity from phonetic content.
         """
-        
         # Load the audio
         signal, sr = librosa.load(file_path, sr=None)
         
-        # Extract the MFCCs
+        # Extract static MFCCs (The "Who" - Vocal tract shape)
         mfccs = librosa.feature.mfcc(y=signal, sr=sr, n_mfcc=13)
         
-        # Z-Score Normalization to fix the volume variation issue
-        mfccs_normalized = (mfccs - np.mean(mfccs)) / np.std(mfccs)
+        # Extract Delta MFCCs (The "What" - Velocity of phonetic change)
+        deltas = librosa.feature.delta(mfccs)
         
-        return mfccs_normalized
+        # Extract Delta-Delta MFCCs (Acceleration of phonetic change)
+        deltas_2 = librosa.feature.delta(mfccs, order=2)
+        
+        # Concatenate everything into a single robust feature matrix (39 features per frame)
+        combined_features = np.vstack([mfccs, deltas, deltas_2])
+        
+        # Z-Score Normalization to fix the volume variation issue
+        features_normalized = (combined_features - np.mean(combined_features)) / np.std(combined_features)
+        
+        return features_normalized
 
     def enroll_user(self, master_folder="Records/MasterVoices"):
         """
